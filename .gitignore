@@ -1,0 +1,16 @@
+tt.*
+.tests
+doc/tags
+debug
+.repro
+foo.*
+*.log
+data
+*.bak.*
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Omarchy writes a per-theme neovim.lua symlink at runtime; do not commit it.
+lua/plugins/theme.lua

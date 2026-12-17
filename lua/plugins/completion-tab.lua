@@ -1,16 +1,15 @@
 return {
-	-- blink.cmp: автодополнение подтверждается только Tab.
-	-- Enter и пробел не принимают вариант — они переводят строку / вставляют пробел.
-	-- Когда меню закрыто, Tab ведёт себя как обычно (отступ / новая строка).
+	-- blink.cmp: Tab принимает дополнение, Enter — нет (переход на новую строку).
+	-- preset "enter" по умолчанию вешает на <CR> accept, поэтому явно выключаем его.
 	{
 		"saghen/blink.cmp",
-		config = function(_, opts)
-			opts.keymap = {
-				preset = "enter",
-				["<Tab>"] = { "accept", "fallback" },
-				["<S-Tab>"] = { "select_prev", "fallback" },
-			}
-			require("blink.cmp").setup(opts)
+		opts = function(_, opts)
+			opts.keymap = opts.keymap or {}
+			opts.keymap.preset = "enter"
+			opts.keymap["<CR>"] = false -- Enter не принимает вариант дополнения
+			opts.keymap["<Tab>"] = { "accept", "fallback" } -- Tab принимает, если меню открыто
+			opts.keymap["<S-Tab>"] = { "select_prev", "fallback" }
+			return opts
 		end,
 	},
 }

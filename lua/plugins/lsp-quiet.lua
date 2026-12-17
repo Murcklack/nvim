@@ -21,59 +21,50 @@ return {
 			},
 		},
 	},
-	-- Страховка: отключаем все источники плашек после полной загрузки плагинов.
+	-- Страховка: отключаем ВСЕ источники плашек сразу, не ждём VimEnter.
 	{
 		dir = vim.fn.stdpath("config"),
 		name = "lsp-quiet-final",
 		lazy = false,
 		priority = 10000,
 		config = function()
-			vim.api.nvim_create_autocmd("VimEnter", {
-				once = true,
-				callback = function()
-					-- 1. Диагностики: без плашек, без inline-текста
-					vim.diagnostic.config({
-						virtual_text = false,
-						float = false,
-						underline = true,
-						update_in_insert = false,
-						severity_sort = true,
-						signs = {
-							text = {
-								[vim.diagnostic.severity.ERROR] = " ",
-								[vim.diagnostic.severity.WARN] = " ",
-								[vim.diagnostic.severity.HINT] = " ",
-								[vim.diagnostic.severity.INFO] = " ",
-							},
-						},
-					})
-
-					-- 2. Полностью убираем возможность показать плашку диагностики
-					vim.diagnostic.open_float = function() end
-
-					-- 3. Глушим все глобальные LSP-хендлеры сообщений (Pyright и др.)
-					vim.lsp.handlers["window/showMessage"] = function() end
-					vim.lsp.handlers["window/logMessage"] = function() end
-
-					-- 4. Отключаем LSP-поп-апы в noice.nvim
-					local ok, noice = pcall(require, "noice")
-					if ok then
-						noice.config.options.lsp = noice.config.options.lsp or {}
-						noice.config.options.lsp.message = { enabled = false }
-						noice.config.options.lsp.hover = { enabled = false }
-						noice.config.options.lsp.signature = { enabled = false }
-						local routes = noice.config.options.routes or {}
-						local filtered = {}
-						for _, r in ipairs(routes) do
-							local f = r.filter
-							if not (f and f.event == "lsp") then
-								table.insert(filtered, r)
-							end
-						end
-						noice.config.options.routes = filtered
-					end
-				end,
+			-- 1. Диагностики: без плашек, без inline-текста
+			vim.diagnostic.config({
+				virtual_text = false,
+				float = false,
+				underline = true,
+				update_in_insert = false,
+				severity_sort = true,
+				signs = {
+					text = {
+						[vim.diagnostic.severity.ERROR] = " ",
+						[vim.diagnostic.severity.WARN] = " ",
+						[vim.diagnostic.severity.HINT] = " ",
+						[vim.diagnostic.severity.INFO] = " ",
+					},
+				},
 			})
+
+			-- 2. Полностью убираем функцию показа плашки диагностики
+			vim.diagnostic.open_float = function() end
+
+			-- 3. Глушим все глобальные LSP-хендлеры сообщений (Pyright и др.)
+			vim.lsp.handlers["window/showMessage"] = function() end
+			vim.lsp.handlers["window/logMessage"] = function() end
+
+			-- 4. Отключаем уведомления noice.nvim (и message, и notify, и lsp)
+			local ok, noice = pcall(require, "noice")
+			if ok then
+				noice.config.options.lsp = noice.config.options.lsp or {}
+				noice.config.options.lsp.message = { enabled = false }
+				noice.config.options.lsp.hover = { enabled = false }
+				noice.config.options.lsp.signature = { enabled = false }
+				noice.config.options.notify = { enabled = false }
+				noice.config.options.routes = {}
+			end
+
+			-- 5. Глушим vim.notify полностью — никаких поп-апов снизу справа
+			vim.notify = function() end
 		end,
 	},
 }

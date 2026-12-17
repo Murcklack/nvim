@@ -1,5 +1,5 @@
 return {
-	-- Отключить все источники всплывающих плашек диагностик Pyright/LSP.
+	-- Полное отключение всплывающих плашек диагностик Pyright/LSP.
 	-- Подчёркивание ошибок и значки в колонке номеров оставляем.
 	{
 		"neovim/nvim-lspconfig",
@@ -21,8 +21,7 @@ return {
 			},
 		},
 	},
-	-- Страховка: отключаем плашки после полной загрузки всех плагинов (VimEnter),
-	-- чтобы LazyVim, noice.nvim и extras не перезаписали наши настройки.
+	-- Страховка: отключаем все источники плашек после полной загрузки плагинов.
 	{
 		dir = vim.fn.stdpath("config"),
 		name = "lsp-quiet-final",
@@ -49,18 +48,20 @@ return {
 						},
 					})
 
-					-- 2. Глушим глобальные LSP-хендлеры сообщений (от Pyright и других серверов)
+					-- 2. Полностью убираем возможность показать плашку диагностики
+					vim.diagnostic.open_float = function() end
+
+					-- 3. Глушим все глобальные LSP-хендлеры сообщений (Pyright и др.)
 					vim.lsp.handlers["window/showMessage"] = function() end
 					vim.lsp.handlers["window/logMessage"] = function() end
 
-					-- 3. Отключаем LSP-поп-апы в noice.nvim (message, hover, signature)
+					-- 4. Отключаем LSP-поп-апы в noice.nvim
 					local ok, noice = pcall(require, "noice")
 					if ok then
 						noice.config.options.lsp = noice.config.options.lsp or {}
 						noice.config.options.lsp.message = { enabled = false }
 						noice.config.options.lsp.hover = { enabled = false }
 						noice.config.options.lsp.signature = { enabled = false }
-						-- Убираем маршруты noice для LSP-событий
 						local routes = noice.config.options.routes or {}
 						local filtered = {}
 						for _, r in ipairs(routes) do

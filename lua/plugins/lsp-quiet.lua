@@ -27,11 +27,13 @@ return {
 		dir = vim.fn.stdpath("config"),
 		name = "lsp-quiet-final",
 		lazy = false,
-		priority = 9999,
+		priority = 10000,
 		config = function()
-			vim.api.nvim_create_autocmd("VimEnter", {
+			vim.api.nvim_create_autocmd("User", {
+				pattern = "VeryLazy",
 				once = true,
 				callback = function()
+					-- Диагностики: без плашек, без inline-текста
 					vim.diagnostic.config({
 						virtual_text = false,
 						float = false,
@@ -47,6 +49,18 @@ return {
 							},
 						},
 					})
+
+					-- noice.nvim перехватывает LSP-уведомления и показывает поп-апом.
+					-- Отключаем его LSP-хендлеры и глобальный хендлер showMessage.
+					local ok, noice = pcall(require, "noice")
+					if ok then
+						noice.config.options.lsp = noice.config.options.lsp or {}
+						noice.config.options.lsp.message = { enabled = false }
+						noice.config.options.lsp.hover = { enabled = false }
+						noice.config.options.lsp.signature = { enabled = false }
+					end
+					vim.lsp.handlers["window/showMessage"] = function() end
+					vim.lsp.handlers["window/logMessage"] = function() end
 				end,
 			})
 		end,
